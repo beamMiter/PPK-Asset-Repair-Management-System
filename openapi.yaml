@@ -918,8 +918,9 @@ paths:
       summary: Technician performance summary
       description: |
         Per person on a request's team, at most 50. Everyone on the team of a request counts (a person in charge with no team row once),
-        so the rows add up to more than the number of requests. Managers only (the `maintenance-type-manage` ability): it is individual
-        performance, not a total.
+        so the rows add up to more than the number of requests. Every status of those requests falls in exactly one of `open`, `returned`
+        and `closed` (the same split as `/stats/summary`), so a row's three numbers add up to its `total`. Managers only (the
+        `maintenance-type-manage` ability): it is individual performance, not a total.
       responses:
         '200':
           description: OK
@@ -2015,8 +2016,9 @@ components:
         id: { type: integer }
         name: { type: string, nullable: true }
         total: { type: integer }
-        open: { type: integer }
-        closed: { type: integer }
+        open: { type: integer, description: "pending, acknowledged, accepted, in progress or on hold" }
+        returned: { type: integer, description: "Sent back to the reporter: the request waits for the reporter, not for the person" }
+        closed: { type: integer, description: "resolved, closed, cancelled, rejected, or the old completed status" }
         avg_hours: { type: number, nullable: true }
     DepartmentAssetCount:
       type: object
