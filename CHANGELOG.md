@@ -171,6 +171,14 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **`GET /api/stats/maintenance/technicians` left some of a person's requests out of both `open` and `closed`.** The same gap `/stats/summary`
+  had: a request the person is on that was sent back to its reporter (`returned`) or had the old status `completed` was in `total` and in
+  neither number, so a row's numbers did not add up and a person with sent-back work looked as if they had nothing outstanding. Each row has a
+  new `returned`, and `completed` counts as closed (it is finished work); `open` is as before, so an app that only reads the old keys keeps
+  working and sees `closed` grow by the old `completed` ones. Every request is now in exactly one of `open`, `returned` and `closed`, so they
+  add up to `total`. Who may ask is unchanged (a plain member still gets 403). The cache key moved to
+  `stats:technician_summary:v3`, so an answer cached by the previous version (60 seconds at most) is not handed out without the new key.
+  `openapi.yaml` says so. `TechnicianStatsCountEveryStatusTest` (6 cases).
 - **`GET /api/health` handed the failure's own message to anybody who asked.** The endpoint needs no sign-in, and when the database or Redis
   failed its answer carried the exception's message as `error`: a connection error names the host, the port, the database and the SQL, so a
   stranger learned them at exactly the moment the system was in trouble. The failing check now says `error: "check failed"` and the message
