@@ -16,6 +16,7 @@ use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -268,6 +269,38 @@ class SeederIntegrityTest extends TestCase
         $this->assertTrue($unread, 'somebody has an unread thread');
 
         $this->assertSame([], $problems);
+    }
+
+    /**
+     * The rating trend draws the last six months, this one included, so the demo data needs a rating dated in the current month on whatever
+     * day it is loaded. The newest rating is about four days old, so on the first days of a month (and at the first minutes of the 1st) the
+     * month was empty and the situations check above failed on every pull request opened then.
+     */
+    #[DataProvider('firstMomentsOfAMonth')]
+    public function test_the_data_has_a_rating_in_the_current_month_whatever_day_it_is(string $when): void
+    {
+        $this->travelTo($when);
+        $this->seed();
+
+        $now = now();
+        $thisMonth = MaintenanceRating::whereBetween('created_at', [$now->copy()->startOfMonth(), $now])->count();
+
+        $this->assertGreaterThanOrEqual(1, $thisMonth, "no rating is dated in the month of $when");
+        $this->assertSame(0, MaintenanceRating::where('created_at', '>', $now)->count(), 'a rating dated in the future');
+        $this->assertSame(0, MaintenanceRating::join('maintenance_requests as r', 'r.id', '=', 'maintenance_ratings.maintenance_request_id')
+            ->whereColumn('maintenance_ratings.created_at', '<', 'r.closed_at')->count(), 'a rating dated before its request was closed');
+    }
+
+    public static function firstMomentsOfAMonth(): array
+    {
+        return [
+            'the 1st, the first minute' => ['2026-12-01 00:00:30'],
+            'the 1st, half past midnight' => ['2026-12-01 00:30:00'],
+            'the 1st, morning' => ['2026-12-01 09:00:00'],
+            'the 2nd' => ['2026-03-02 12:00:00'],
+            'the 3rd, late' => ['2026-07-03 23:59:00'],
+            'the 4th' => ['2026-09-04 08:00:00'],
+        ];
     }
 
     /** The situations the screens have to cope with must really be in the data. */
