@@ -42,6 +42,7 @@ class SeederIntegrityTest extends TestCase
             $user = User::where('citizen_id', $person['cid'])->first();
             if (! $user) {
                 $problems[] = "$key is missing";
+
                 continue;
             }
             in_array($user->role, $roles, true) || $problems[] = "$key has an unknown role {$user->role}";

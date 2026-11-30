@@ -46,8 +46,11 @@ class DemoDataSeeder extends Seeder
     private array $running = [];
 
     private array $logs = [];
+
     private array $assignments = [];
+
     private array $operationLogs = [];
+
     private array $ratings = [];
 
     private const DEFAULT_NOTES = [
