@@ -1203,6 +1203,13 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Security
 
+- **Four Symfony packages updated for the advisories of 25 November** (`composer.lock` only; patch versions, `composer.json` unchanged):
+  `http-foundation` and `http-kernel` 8.1.11 → 8.1.13, `routing` 8.1.11 → 8.1.12, `mailer` 8.1.10 → 8.1.12. Five advisories, all fixed in 8.1.12:
+  two in `routing` (the URL generator can still produce URLs on another host; one of them is an incomplete fix of an earlier advisory), one in
+  `http-kernel` (inline fragments let untrusted forwarded headers change the URLs of assets) and two in `mailer` (a man in the middle can get
+  round `require_tls` and inject replies right after STARTTLS). The update stays in the 8.1 line: updating with their dependencies would have
+  moved `http-foundation`, `mime`, `event-dispatcher` and `error-handler` to 8.2.0, which nothing here needs. `composer audit` goes from 3
+  packages with advisories to none.
 - **Laravel 13.31 → 13.43 and Sanctum 4.3 → 4.5** (`composer.lock` only, nothing in `composer.json` moved): the framework, Sanctum (the API tokens),
   `laravel/prompts` and `league/commonmark` 2.10.1 → 2.10.7, with the 42 packages they pull along (25 of them Symfony components, `guzzlehttp` 8.5,
   `nesbot/carbon` 3.15; one major, the transitive `brick/math` 0.18 → 1.0). `composer audit` goes from 3 advisories in 2 packages to none:
