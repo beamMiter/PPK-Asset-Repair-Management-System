@@ -171,6 +171,12 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **The test suite failed on every pull request opened in the first days of a month.** `SeederIntegrityTest` checks that the demo data
+  has a rating dated in each of the last six months, this one included (the rating trend draws all six), but the newest seeded rating is
+  about four days old, so on the 1st to the 3rd the current month was empty and the situations check failed, in CI too, for any change.
+  The one scenario rated four days ago now takes its rating in the month the data is loaded in when it would otherwise fall in the last
+  one (never later than now, never before its request was closed); on every other day nothing moves. A new case of the same test loads the
+  data at six moments of the first days of a month (the first minute of the 1st included) and fails without the change.
 - **`GET /api/stats/maintenance/technicians` left some of a person's requests out of both `open` and `closed`.** The same gap `/stats/summary`
   had: a request the person is on that was sent back to its reporter (`returned`) or had the old status `completed` was in `total` and in
   neither number, so a row's numbers did not add up and a person with sent-back work looked as if they had nothing outstanding. Each row has a

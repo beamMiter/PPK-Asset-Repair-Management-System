@@ -46,8 +46,11 @@ class DemoDataSeeder extends Seeder
     private array $running = [];
 
     private array $logs = [];
+
     private array $assignments = [];
+
     private array $operationLogs = [];
+
     private array $ratings = [];
 
     private const DEFAULT_NOTES = [
@@ -396,6 +399,12 @@ class DemoDataSeeder extends Seeder
         if ($status === 'closed' && isset($s['rate'])) {
             [$score, $comment] = $s['rate'];
             $ratedAt = $closedAt->copy()->addHours($s['rate_after'] ?? 18);
+            // The rating trend draws the current month too, and the newest rating is about four days old: on the first days of a month the
+            // month would be empty. The scenario marked `rate_this_month` is rated in the month the data is loaded in when it would not be
+            // (a reporter who rates a few days after the job closed), never later than now. It does not move on any other day.
+            if (! empty($s['rate_this_month']) && $ratedAt->lt($this->now->copy()->startOfMonth())) {
+                $ratedAt = $this->now->copy()->min($this->now->copy()->startOfMonth()->addMinute());
+            }
             $this->guardAgainstFuture($s['title'].' (rating)', [$ratedAt]);
             $this->ratings[] = [
                 'maintenance_request_id' => $request->id,
@@ -535,7 +544,7 @@ class DemoDataSeeder extends Seeder
                 'note' => 'เปลี่ยนหัว RJ45 และทดสอบสัญญาณผ่านแล้ว'],
 
             // ================= closed, this year: rated 5 … 1, SLA met and breached
-            ['s' => 'closed', 'age' => 4, 'by' => 'opd', 'a' => 'PC-OPD-01', 't' => 'Hardware', 'team' => ['it1'], 'cost' => 1800, 'rate' => [5, 'ซ่อมเร็ว อธิบายชัดเจน ขอบคุณครับ'],
+            ['s' => 'closed', 'age' => 4, 'rate_this_month' => true, 'by' => 'opd', 'a' => 'PC-OPD-01', 't' => 'Hardware', 'team' => ['it1'], 'cost' => 1800, 'rate' => [5, 'ซ่อมเร็ว อธิบายชัดเจน ขอบคุณครับ'],
                 'title' => 'เปลี่ยน RAM เครื่องตรวจโรค', 'desc' => 'เครื่องช้าและค้างบ่อย ตรวจแล้วพบ RAM เสีย', 'note' => 'เปลี่ยน RAM 8GB ทดสอบแล้วเครื่องทำงานปกติ'],
             ['s' => 'closed', 'age' => 6, 'by' => 'ipd', 'a' => 'PRN-IPD-01', 't' => 'Hardware', 'team' => ['it2'], 'cost' => 2450, 'rate' => [4, 'งานเรียบร้อย'],
                 'title' => 'เปลี่ยนชุดดรัมเครื่องพิมพ์', 'desc' => 'พิมพ์ออกมามีรอยดำเป็นเส้นตลอดหน้า', 'note' => 'เปลี่ยนชุดดรัมและทำความสะอาดเครื่อง'],
