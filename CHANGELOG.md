@@ -737,6 +737,13 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **Composer packages brought up to their latest minor and patch releases** (`composer.lock` only; `composer.json` unchanged; no advisory is
+  involved). Used on the server: `laravel/framework` 13.43 → 13.45, `intervention/image` 4.3 → 4.4 with `intervention/gif` 5.0.1 → 5.0.2 (the
+  avatar pictures), `laravel/tinker` 3.0 → 3.2 and its `nikic/php-parser` 5.8 → 5.10. Development only: `phpunit/phpunit` 13.3 → 13.4 with its
+  parts (`php-code-coverage`, `php-text-template`, `sebastian/*`; `theseer/tokenizer` is no longer needed), `laravel/pint` 1.31 → 1.32,
+  `laravel/sail` 1.67 → 1.71, `laravel/pail` 1.2 → 1.3, `nunomaduro/collision` 8.9.5 → 8.9.6 and `filp/whoops` 2.18 → 2.19. No Symfony
+  package moves (updating with all dependencies would have taken several to 8.2.0). `composer audit` reports nothing, and a whole-repository
+  `pint --test` gives the same result under the new Pint as under the old one.
 - **The staff's sound button is a speaker, not a bell.** The button in the top bar (and the phone's bar and menu) that switches the sound which
   rings when a repair job comes in was a bell, which says "notifications" where it only controls the sound. It now shows a speaker (`volume-up`
   while the sound is on, `volume-mute` while it is off), its tooltip says "เสียงแจ้งเตือนงานใหม่", a screen reader is told it is the sound
