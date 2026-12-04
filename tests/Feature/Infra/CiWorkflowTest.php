@@ -44,6 +44,19 @@ class CiWorkflowTest extends TestCase
         $this->assertGreaterThan(strpos($yml, 'run: php artisan test'), strpos($yml, 'run: npm run build'));
     }
 
+    public function test_its_actions_are_on_releases_made_for_node_24(): void
+    {
+        $yml = $this->workflow();
+
+        // the runners warned on every run that these actions were made for Node 20 and forced them onto 24; v5 is the first major of each that is
+        // made for it. Only a floor, so that a newer major (a Dependabot pull request) stays green
+        foreach (['checkout', 'setup-node', 'cache'] as $action) {
+            preg_match_all('#uses: actions/'.$action.'@v(\d+)#', $yml, $majors);
+            $this->assertNotEmpty($majors[1], "the workflow uses actions/{$action}");
+            $this->assertGreaterThanOrEqual(5, (int) min($majors[1]), "actions/{$action} below v5 is made for Node 20");
+        }
+    }
+
     public function test_it_holds_the_php_a_pull_request_changes_to_pint_before_the_suites_run(): void
     {
         $yml = $this->workflow();
@@ -54,7 +67,7 @@ class CiWorkflowTest extends TestCase
         $this->assertStringContainsString('BASE_REF: ${{ github.base_ref }}', $yml, 'the branch name goes through env, not into the script');
         // `pint --diff=origin/dev` asks git for `origin/dev...HEAD`, which needs the merge base: on the one-commit checkout it finds none and Pint
         // answers "the [--diff] option is only available when using Git" (the first run of this check did)
-        $this->assertMatchesRegularExpression('/uses: actions\/checkout@v4\s*\n\s+with:\s*\n(?:\s+#.*\n)*\s+fetch-depth: 0\b/', $yml, 'the whole history is checked out');
+        $this->assertMatchesRegularExpression('/uses: actions\/checkout@v\d+\s*\n\s+with:\s*\n(?:\s+#.*\n)*\s+fetch-depth: 0\b/', $yml, 'the whole history is checked out');
         $this->assertStringContainsString("if: github.event_name == 'pull_request'", $yml, 'a push has no base to compare with');
 
         // it needs vendor/ (so after composer install) and is quick (so before the suites)
