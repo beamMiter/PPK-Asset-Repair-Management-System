@@ -737,6 +737,13 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **npm packages brought up to their latest minor and patch releases** (`package-lock.json` only; `package.json` unchanged). `alpinejs`
+  3.17.2 → 3.17.6, whose release notes announce security fixes for attribute binding and CSP expression evaluation (no advisory is published, so
+  `npm audit` did not show it); `chart.js` 4.5.1 → 4.6.2 (bug fixes in scales, legends, tooltips and resizing) with `@kurkle/color` 0.3 → 0.6;
+  `daisyui` 5.7 → 5.8; `laravel-echo` 2.5.0 → 2.6.3; `signature_pad` 5.1.4 → 5.1.8; and the build tools (`postcss`, `autoprefixer`, `rollup`,
+  `browserslist` and their data). Two bundles every page loads grow: `app.js` by about 20 KB minified (`laravel-echo` now ships a Mercure
+  connector, which the app does not use) and `app.css` by about 23 KB (new `daisyUI` component rules; of the restyled components the app writes
+  only the top bar's `btn` and `btn-link`).
 - **The test workflow's actions are made for Node 24.** `actions/checkout` v4 → v7, `actions/setup-node` v4 → v7 and `actions/cache` v4 → v6:
   every run warned that the old ones were made for Node 20 and were being forced onto 24. The Node the app is built with is not changed.
   `CiWorkflowTest` keeps each of the three at v5 or later and no longer names one `checkout` version where it checks the whole history is
