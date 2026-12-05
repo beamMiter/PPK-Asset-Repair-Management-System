@@ -57,6 +57,17 @@ class CiWorkflowTest extends TestCase
         }
     }
 
+    public function test_the_node_that_builds_the_assets_is_still_supported_and_the_dev_container_runs_it_too(): void
+    {
+        preg_match('/^FROM node:(\d+)/m', (string) file_get_contents(base_path('.docker/Dockerfile')), $build);
+        preg_match('/^\s+image:\s*node:(\d+)/m', (string) file_get_contents(base_path('docker-compose.yml')), $dev);
+
+        // Node 20 has had no security fixes since 30 April 2026; 24 has them until 30 April 2028. The case below ties CI to the image, this one
+        // ties the compose service that installs the packages for development to it
+        $this->assertGreaterThanOrEqual(24, (int) ($build[1] ?? 0), 'the image builds on a Node that still gets security fixes');
+        $this->assertSame($build[1], $dev[1] ?? null, 'the dev container runs the Node that builds the image');
+    }
+
     public function test_it_holds_the_php_a_pull_request_changes_to_pint_before_the_suites_run(): void
     {
         $yml = $this->workflow();
