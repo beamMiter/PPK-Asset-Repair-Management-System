@@ -737,6 +737,11 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **The front end is built with Node 24.** Node 20 has had no security fixes since 30 April 2026; 24 has them until 30 April 2028. The stage of
+  `.docker/Dockerfile` that builds the assets, the `node` service of `docker-compose.yml` and the test workflow move together. Node only builds
+  the front end (PHP serves the app), and no package changes. The image keeps the moving tag `node:24-alpine`, so a rebuild takes the newest 24.
+  Its npm (11) warns that `esbuild`'s install script is not listed in `allowScripts`; the build succeeds. `CiWorkflowTest` keeps the build
+  image at 24 or later and the development container on the same one.
 - **npm packages brought up to their latest minor and patch releases** (`package-lock.json` only; `package.json` unchanged). `alpinejs`
   3.17.2 → 3.17.6, whose release notes announce security fixes for attribute binding and CSP expression evaluation (no advisory is published, so
   `npm audit` did not show it); `chart.js` 4.5.1 → 4.6.2 (bug fixes in scales, legends, tooltips and resizing) with `@kurkle/color` 0.3 → 0.6;
