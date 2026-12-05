@@ -737,6 +737,10 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **The test workflow's actions are made for Node 24.** `actions/checkout` v4 → v7, `actions/setup-node` v4 → v7 and `actions/cache` v4 → v6:
+  every run warned that the old ones were made for Node 20 and were being forced onto 24. The Node the app is built with is not changed.
+  `CiWorkflowTest` keeps each of the three at v5 or later and no longer names one `checkout` version where it checks the whole history is
+  fetched, so a newer action does not turn it red.
 - **Composer packages brought up to their latest minor and patch releases** (`composer.lock` only; `composer.json` unchanged; no advisory is
   involved). Used on the server: `laravel/framework` 13.43 → 13.45, `intervention/image` 4.3 → 4.4 with `intervention/gif` 5.0.1 → 5.0.2 (the
   avatar pictures), `laravel/tinker` 3.0 → 3.2 and its `nikic/php-parser` 5.8 → 5.10. Development only: `phpunit/phpunit` 13.3 → 13.4 with its
